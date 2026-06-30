@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guto Campos - Gestão Audiovisual</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans antialiased">
+
+    <header class="bg-gray-800 border-b border-gray-700 p-4 sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="text-center sm:text-left">
+                <h1 class="text-2xl font-bold tracking-wider text-amber-500">GUTO CAMPOS</h1>
+                <p class="text-[10px] text-gray-400 tracking-widest">LOGÍSTICA AUDIOVISUAL</p>
+            </div>
+            
+            <div class="flex bg-gray-750 p-1 rounded-lg border border-gray-700 w-full sm:w-auto">
+                <button onclick="mudarAba('aba-setlist')" id="btn-setlist" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-md font-medium text-xs transition-all bg-amber-500 text-gray-950 font-bold cursor-pointer">
+                    Set List
+                </button>
+                <button onclick="mudarAba('aba-estoque')" id="btn-estoque" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-md font-medium text-xs transition-all text-gray-400 hover:text-white cursor-pointer">
+                    Meu Estoque
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 max-w-5xl pb-24">
+        
+        <section id="aba-setlist" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gray-800 p-4 rounded-lg border border-gray-700 shadow">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3">Identificação</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Nome do Projeto</label>
+                            <input type="text" id="projeto" value="Produção Sem Nome" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Data da Diária</label>
+                            <input type="date" id="dataDiaria" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-4 rounded-lg border border-gray-700 shadow md:col-span-2">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3">Puxar Equipamento do Estoque</h2>
+                    <form id="setListForm" class="grid grid-cols-3 gap-3">
+                        <div class="col-span-3 sm:col-span-2">
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Selecione o Item</label>
+                            <select id="selectEquipEstoque" required class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-amber-500"></select>
+                        </div>
+                        <div class="col-span-3 sm:col-span-1">
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Qtd</label>
+                            <input type="number" id="qtdSetList" min="1" value="1" required class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="col-span-3 flex justify-end">
+                            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-gray-900 font-bold py-2 px-4 rounded text-sm transition cursor-pointer">
+                                + Adicionar ao Set List
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="area-print" class="bg-gray-800 rounded-lg border border-gray-700 shadow overflow-hidden p-2">
+                <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800">
+                    <div>
+                        <h2 class="text-base font-bold tracking-wider text-amber-500">GUTO CAMPOS - SET LIST</h2>
+                        <p id="print-detalhes" class="text-xs text-gray-400 mt-0.5">Projeto: Produção Sem Nome | Data: --/--/----</p>
+                    </div>
+                    </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-gray-750 text-gray-400 text-xs tracking-wider border-b border-gray-700">
+                                <th class="py-2 px-4">Item</th>
+                                <th class="py-2 px-4">Categoria</th>
+                                <th class="py-2 px-4 text-center">Qtd</th>
+                            </tr>
+                        </thead>
+                        <tbody id="setListBody" class="divide-y divide-gray-700"></tbody>
+                    </table>
+                    <div id="setListVazio" class="p-6 text-center text-xs text-gray-500">Nenhum equipamento escalado.</div>
+                </div>
+            </div>
+
+            <button onclick="exportarComoImagem()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg text-sm transition cursor-pointer text-center shadow shadow-emerald-900/50">
+                Salvar Set List como Imagem (Galeria)
+            </button>
+        </section>
+
+        <section id="aba-estoque" class="hidden space-y-4">
+            <div class="bg-gray-800 p-4 rounded-lg border border-gray-700 shadow">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3">Cadastrar Item no Acervo</h2>
+                <form id="estoqueForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Nome (Modelo/Marca)</label>
+                        <input type="text" id="estNome" placeholder="Ex: Tripé Manfrotto 504HD" required class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Categoria</label>
+                        <select id="estCategoria" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                            <option value="Câmera">Câmera</option>
+                            <option value="Lente">Lente</option>
+                            <option value="Iluminação">Iluminação</option>
+                            <option value="Áudio">Áudio</option>
+                            <option value="Grip / Suporte">Grip / Suporte</option>
+                            <option value="Acessórios">Acessórios</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">Qtd Total</label>
+                        <input type="number" id="estQtd" min="1" value="1" required class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="sm:col-span-4 flex justify-end border-t border-gray-700 pt-3">
+                        <button type="submit" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm transition cursor-pointer">
+                            Salvar no Banco de Dados
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-gray-800 rounded-lg border border-gray-700 shadow overflow-hidden">
+                <div class="p-4 border-b border-gray-700 bg-gray-800/50">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">Meu Acervo Total</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-gray-750 text-gray-400 text-xs tracking-wider border-b border-gray-700">
+                                <th class="py-2 px-4">Equipamento</th>
+                                <th class="py-2 px-4">Categoria</th>
+                                <th class="py-2 px-4 text-center">Estoque</th>
+                                <th class="py-2 px-4 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="estoqueBody" class="divide-y divide-gray-700"></tbody>
+                    </table>
+                    <div id="estoqueVazio" class="p-6 text-center text-xs text-gray-500">Nenhum equipamento cadastrado.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById('dataDiaria').valueAsDate = new Date();
+        let estoque = JSON.parse(localStorage.getItem('guto_estoque')) || [];
+        let setList = [];
+
+        function mudarAba(abaId) {
+            document.getElementById('aba-setlist').classList.add('hidden');
+            document.getElementById('aba-estoque').classList.add('hidden');
+            document.getElementById('btn-setlist').className = "flex-1 sm:flex-none text-center px-4 py-2 rounded-md font-medium text-xs transition-all text-gray-400 hover:text-white cursor-pointer";
+            document.getElementById('btn-estoque').className = "flex-1 sm:flex-none text-center px-4 py-2 rounded-md font-medium text-xs transition-all text-gray-400 hover:text-white cursor-pointer";
+
+            document.getElementById(abaId).classList.remove('hidden');
+            if(abaId === 'aba-setlist') {
+                document.getElementById('btn-setlist').className = "flex-1 sm:flex-none text-center px-4 py-2 rounded-md font-medium text-xs transition-all bg-amber-500 text-gray-950 font-bold cursor-pointer";
+            } else {
+                document.getElementById('btn-estoque').className = "flex-1 sm:flex-none text-center px-4 py-2 rounded-md font-medium text-xs transition-all bg-amber-500 text-gray-950 font-bold cursor-pointer";
+            }
+        }
+
+        function renderEstoque() {
+            const tbody = document.getElementById('estoqueBody');
+            const vazio = document.getElementById('estoqueVazio');
+            const selectSetList = document.getElementById('selectEquipEstoque');
+            
+            tbody.innerHTML = '';
+            selectSetList.innerHTML = '';
+
+            if(estoque.length === 0) {
+                vazio.style.display = 'block';
+                selectSetList.innerHTML = '<option value="">(Cadastre itens primeiro)</option>';
+                return;
+            }
+            vazio.style.display = 'none';
+
+            estoque.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-750';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-medium text-white">${item.nome}</td>
+                    <td class="py-3 px-4 text-xs text-gray-400">${item.categoria}</td>
+                    <td class="py-3 px-4 text-center text-green-400 font-bold">${item.qtd}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="removerDoEstoque(${index})" class="text-red-400 hover:text-red-300 text-xs font-bold cursor-pointer">Deletar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${item.nome}`;
+                selectSetList.appendChild(option);
+            });
+        }
+
+        function renderSetList() {
+            const tbody = document.getElementById('setListBody');
+            const vazio = document.getElementById('setListVazio');
+            tbody.innerHTML = '';
+
+            if(setList.length === 0) {
+                vazio.style.display = 'block';
+                return;
+            }
+            vazio.style.display = 'none';
+
+            setList.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-750';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-medium text-white">${item.nome}</td>
+                    <td class="py-3 px-4 text-xs text-gray-400">${item.categoria}</td>
+                    <td class="py-3 px-4 text-center text-amber-400 font-bold">${item.qtdSaida}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Atualiza cabeçalho interno do print com as infos atuais
+            const projeto = document.getElementById('projeto').value || 'Sem Nome';
+            const dataInput = document.getElementById('dataDiaria').value;
+            let dataFormatada = '--/--/----';
+            if (dataInput) {
+                const partes = dataInput.split('-');
+                dataFormatada = `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+            document.getElementById('print-detalhes').textContent = `Projeto: ${projeto} | Data: ${dataFormatada}`;
+        }
+
+        document.getElementById('estoqueForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('estNome').value;
+            const categoria = document.getElementById('estCategoria').value;
+            const qtd = parseInt(document.getElementById('estQtd').value);
+
+            estoque.push({ nome, categoria, qtd });
+            localStorage.setItem('guto_estoque', JSON.stringify(estoque));
+
+            document.getElementById('estNome').value = '';
+            document.getElementById('estQtd').value = '1';
+            
+            renderEstoque();
+        });
+
+        function removerDoEstoque(index) {
+            if(confirm("Excluir item do banco?")) {
+                estoque.splice(index, 1);
+                localStorage.setItem('guto_estoque', JSON.stringify(estoque));
+                renderEstoque();
+            }
+        }
+
+        document.getElementById('setListForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const indexEstoque = document.getElementById('selectEquipEstoque').value;
+            const qtdSaida = parseInt(document.getElementById('qtdSetList').value);
+
+            if(indexEstoque === "") return;
+            const itemEstoque = estoque[indexEstoque];
+
+            const itemExistente = setList.find(i => i.nome === itemEstoque.nome);
+            if(itemExistente) {
+                itemExistente.qtdSaida += qtdSaida;
+            } else {
+                setList.push({ nome: itemEstoque.nome, categoria: itemEstoque.categoria, qtdSaida: qtdSaida });
+            }
+
+            document.getElementById('qtdSetList').value = '1';
+            renderSetList();
+        });
+
+        // ATUALIZAÇÃO DO NOME EM TEMPO REAL PARA O PRINT
+        document.getElementById('projeto').addEventListener('input', renderSetList);
+        document.getElementById('dataDiaria').addEventListener('change', renderSetList);
+
+        // FUNÇÃO DE EXPORTAR COMO IMAGEM - ROBUSTA PARA CELULAR
+        function exportarComoImagem() {
+            if (setList.length === 0) {
+                alert("Adicione itens ao Set List antes de exportar!");
+                return;
+            }
+
+            const areaPrint = document.getElementById('area-print');
+            const projeto = document.getElementById('projeto').value || 'SetList';
+
+            // html2canvas tira a foto do elemento HTML
+            html2canvas(areaPrint, { backgroundColor: "#1f2937", scale: 2 }).then(canvas => {
+                const imagemData = canvas.toDataURL("image/png");
+                
+                // Cria um link temporário oculto para forçar o download da imagem no Android
+                const link = document.createElement('a');
+                link.download = `${projeto.replace(/\s+/g, '_')}_Equipamentos.png`;
+                link.href = imagemData;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        }
+
+        renderEstoque();
+        renderSetList();
+    </script>
+</body>
+</html>
